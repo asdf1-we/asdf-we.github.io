@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音乐天堂 - 在线音乐播放器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: #1DB954;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .player-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .player {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .album-art {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .song-info {
+            flex: 1;
+        }
+        
+        .song-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .song-info p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .controls {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .controls button {
+            background-color: #1DB954;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .controls button:hover {
+            background-color: #1ed760;
+            transform: scale(1.05);
+        }
+        
+        .progress-container {
+            flex: 1;
+            height: 6px;
+            background-color: #ddd;
+            border-radius: 3px;
+            margin: 0 15px;
+            cursor: pointer;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #1DB954;
+            border-radius: 3px;
+            width: 0%;
+        }
+        
+        .time {
+            font-size: 0.9rem;
+            color: #666;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .playlist {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .playlist h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .song {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .song:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .song.active {
+            background-color: #e1f5e8;
+        }
+        
+        .song-number {
+            width: 30px;
+            text-align: center;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .song-details {
+            flex: 1;
+            padding: 0 15px;
+        }
+        
+        .song-title {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+        
+        .song-artist {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .song-duration {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .player {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .album-art {
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .progress-container {
+                width: 100%;
+                margin: 15px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>音乐天堂</h1>
+            <p>发现和聆听你喜爱的音乐</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="player-container">
+            <div class="player">
+                <img src="https://via.placeholder.com/150" alt="专辑封面" class="album-art">
+                <div class="song-info">
+                    <h2>歌曲标题</h2>
+                    <p>艺术家名称</p>
+                    <div class="controls">
+                        <button id="prev-btn">⏮</button>
+                        <button id="play-btn">⏵</button>
+                        <button id="next-btn">⏭</button>
+                        <div class="progress-container">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                        <span class="time" id="current-time">0:00</span>
+                        <span class="time" id="duration">0:00</span>
+                        <button id="volume-btn">🔊</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="playlist">
+            <h2>播放列表</h2>
+            <div class="song active">
+                <div class="song-number">1</div>
+                <div class="song-details">
+                    <div class="song-title">1</div>
+                    <div class="song-artist">著名歌手</div>
+                </div>
+                <div class="song-duration">1:32</div>
+            </div>
+            <div class="song">
+                <div class="song-number">2</div>
+                <div class="song-details">
+                    <div class="song-title">2</div>
+                    <div class="song-artist">当红艺人</div>
+                </div>
+                <div class="song-duration">2:10</div>
+            </div>
+            <div class="song">
+                <div class="song-number">3</div>
+                <div class="song-details">
+                    <div class="song-title">3</div>
+                    <div class="song-artist">钢琴大师</div>
+                </div>
+                <div class="song-duration">5:24</div>
+            </div>
+            <div class="song">
+                <div class="song-number">4</div>
+                <div class="song-details">
+                    <div class="song-title">4</div>
+                    <div class="song-artist">传奇乐队</div>
+                </div>
+                <div class="song-duration">4:07</div>
+            </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>© 2026 音乐天堂 - 所有权利保留</p>
+        </div>
+    </footer>
+    
+    <script>
+        // 音乐播放器功能
+        const songs = [
+            {
+                title: "经典歌曲",
+                artist: "著名歌手",
+                duration: "1:32",
+                cover: "https://via.placeholder.com/150",
+                src: "1.mp3"
+            },
+            {
+                title: "流行金曲",
+                artist: "当红艺人",
+                duration: "2:10",
+                cover: "https://via.placeholder.com/150",
+                src: "2.mp3"
+            },
+            {
+                title: "轻音乐",
+                artist: "钢琴大师",
+                duration: "5:24",
+                cover: "https://via.placeholder.com/150",
+                src: "3.mp3"
+            },
+            {
+                title: "摇滚经典",
+                artist: "传奇乐队",
+                duration: "4:07",
+                cover: "https://via.placeholder.com/150",
+                src: "4.mp3"
+            }
+        ];
+        
+        // 获取DOM元素
+        const playBtn = document.getElementById('play-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const albumArt = document.querySelector('.album-art');
+        const songTitle = document.querySelector('.song-info h2');
+        const songArtist = document.querySelector('.song-info p');
+        const progress = document.getElementById('progress');
+        const progressContainer = document.querySelector('.progress-container');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const playlistSongs = document.querySelectorAll('.song');
+        
+        // 创建音频对象
+        const audio = new Audio();
+        let currentSongIndex = 0;
+        
+        // 加载歌曲
+        function loadSong(song) {
+            songTitle.textContent = song.title;
+            songArtist.textContent = song.artist;
+            albumArt.src = song.cover;
+            audio.src = song.src;
+            durationEl.textContent = song.duration;
+        }
+        
+        // 播放歌曲
+        function playSong() {
+            playBtn.innerHTML = '⏸';
+            audio.play();
+        }
+        
+        // 暂停歌曲
+        function pauseSong() {
+            playBtn.innerHTML = '⏵';
+            audio.pause();
+        }
+        
+        // 上一首
+        function prevSong() {
+            currentSongIndex--;
+            if (currentSongIndex < 0) {
+                currentSongIndex = songs.length - 1;
+            }
+            updatePlaylist();
+            loadSong(songs[currentSongIndex]);
+            playSong();
+        }
+        
+        // 下一首
+        function nextSong() {
+            currentSongIndex++;
+            if (currentSongIndex > songs.length - 1) {
+                currentSongIndex = 0;
+            }
+            updatePlaylist();
+            loadSong(songs[currentSongIndex]);
+            playSong();
+        }
+        
+        // 更新播放列表高亮
+        function updatePlaylist() {
+            playlistSongs.forEach((song, index) => {
+                if (index === currentSongIndex) {
+                    song.classList.add('active');
+                } else {
+                    song.classList.remove('active');
+                }
+            });
+        }
+        
+        // 更新进度条
+        function updateProgress(e) {
+            const { duration, currentTime } = e.srcElement;
+            const progressPercent = (currentTime / duration) * 100;
+            progress.style.width = `${progressPercent}%`;
+            
+            // 更新当前时间
+            const currentMinutes = Math.floor(currentTime / 60);
+            let currentSeconds = Math.floor(currentTime % 60);
+            if (currentSeconds < 10) {
+                currentSeconds = `0${currentSeconds}`;
+            }
+            currentTimeEl.textContent = `${currentMinutes}:${currentSeconds}`;
+        }
+        
+        // 设置进度条
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            audio.currentTime = (clickX / width) * duration;
+        }
+        
+        // 事件监听
+        playBtn.addEventListener('click', () => {
+            const isPlaying = playBtn.innerHTML === '⏵';
+            if (isPlaying) {
+                playSong();
+            } else {
+                pauseSong();
+            }
+        });
+        
+        prevBtn.addEventListener('click', prevSong);
+        nextBtn.addEventListener('click', nextSong);
+        
+        audio.addEventListener('timeupdate', updateProgress);
+        audio.addEventListener('ended', nextSong);
+        
+        progressContainer.addEventListener('click', setProgress);
+        
+        // 点击播放列表歌曲
+        playlistSongs.forEach((song, index) => {
+            song.addEventListener('click', () => {
+                currentSongIndex = index;
+                loadSong(songs[currentSongIndex]);
+                playSong();
+                updatePlaylist();
+            });
+        });
+        
+        // 初始化加载第一首歌
+        loadSong(songs[currentSongIndex]);
+    </script>
+</body>
+</html>
